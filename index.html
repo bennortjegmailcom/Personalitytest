@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personality Test</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+        }
+
+        header {
+            border-bottom: 2px solid #eaeaea;
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .brand {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .language-toggle {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .lang-btn {
+            padding: 9px 14px;
+            border: 1px solid #bdc3c7;
+            border-radius: 999px;
+            background: #ecf0f1;
+            color: #2c3e50;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lang-btn.active {
+            background: #3498db;
+            border-color: #3498db;
+            color: white;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: clamp(2rem, 4vw, 2.6rem);
+        }
+
+        h2 {
+            color: #3498db;
+            margin: 20px 0 10px;
+        }
+
+        h3 {
+            color: #2980b9;
+            margin: 15px 0 10px;
+        }
+
+        .tagline {
+            font-style: italic;
+            color: #7f8c8d;
+            margin-bottom: 12px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            border-radius: 8px;
+            padding: 15px 18px;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            display: none;
+            color: #e74c3c;
+            text-align: center;
+            margin: 0 0 16px;
+            font-weight: 600;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .question {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .question-number {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .option {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            background: #f0f7ff;
+            border-color: #3498db;
+        }
+
+        .option.selected {
+            background: #e1f0ff;
+            border-color: #3498db;
+            font-weight: 700;
+        }
+
+        .option input {
+            margin: 0;
+        }
+
+        .info-icon {
+            margin-left: auto;
+            width: 18px;
+            height: 18px;
+            border: 1px solid #3498db;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #3498db;
+            font-weight: 700;
+            cursor: help;
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            background: #333;
+            color: white;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            line-height: 1.4;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            transform: translateX(-50%);
+            border-width: 6px 6px 0 6px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+
+        .info-icon:hover + .tooltip,
+        .info-icon:focus + .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #3498db;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button.reset {
+            background: #e74c3c;
+        }
+
+        button.reset:hover {
+            background: #c0392b;
+        }
+
+        .results {
+            display: none;
+            margin-top: 28px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .results-table th,
+        .results-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .results-table th {
+            background: #3498db;
+            color: white;
+        }
+
+        .results-table tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        .results-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .interpretation {
+            margin-top: 26px;
+            background: #f8f9fa;
+            border-left: 4px solid #2ecc71;
+            border-radius: 8px;
+            padding: 18px 20px;
+        }
+
+        .column-descriptions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .column-box {
+            background: #f0f7ff;
+            border: 1px solid #d0e3ff;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .column-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .diagram-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0 12px;
+        }
+
+        .circular-diagram {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        .circle-base {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            clip-path: polygon(50% 50%, 100% 50%, 100% 0, 50% 0);
+            transform-origin: center;
+        }
+
+        .quadrant-1 {
+            background: conic-gradient(from 0deg, rgba(46, 204, 113, 0.1) 0%, rgba(46, 204, 113, 0.8) 100%);
+            transform: rotate(0deg);
+        }
+
+        .quadrant-2 {
+            background: conic-gradient(from 90deg, rgba(52, 152, 219, 0.1) 0%, rgba(52, 152, 219, 0.8) 100%);
+            transform: rotate(90deg);
+        }
+
+        .quadrant-3 {
+            background: conic-gradient(from 180deg, rgba(231, 76, 60, 0.1) 0%, rgba(231, 76, 60, 0.8) 100%);
+            transform: rotate(180deg);
+        }
+
+        .quadrant-4 {
+            background: conic-gradient(from 270deg, rgba(241, 196, 15, 0.1) 0%, rgba(241, 196, 15, 0.8) 100%);
+            transform: rotate(270deg);
+        }
+
+        .concentric-circles {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .circle-20 { width: 66.66%; height: 66.66%; top: 16.67%; left: 16.67%; }
+        .circle-40 { width: 33.33%; height: 33.33%; top: 33.33%; left: 33.33%; }
+
+        .axis-lines {
+            position: absolute;
+            inset: 0;
+        }
+
+        .axis-line {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .vertical-line {
+            width: 1px;
+            height: 100%;
+            left: 50%;
+            top: 0;
+        }
+
+        .horizontal-line {
+            width: 100%;
+            height: 1px;
+            top: 50%;
+            left: 0;
+        }
+
+        .score-markers,
+        .score-labels,
+        .result-indicators,
+        .quadrant-labels {
+            position: absolute;
+            inset: 0;
+        }
+
+        .score-marker {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #333;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .score-label,
+        .quadrant-label {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            font-size: 10px;
+            color: #333;
+        }
+
+        .quadrant-labels {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .quadrant-1-label { top: 25%; left: 75%; }
+        .quadrant-2-label { top: 25%; left: 25%; }
+        .quadrant-3-label { top: 75%; left: 25%; }
+        .quadrant-4-label { top: 75%; left: 75%; }
+
+        .result-indicator {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid white;
+            box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .indicator-1 { background: #2ecc71; }
+        .indicator-2 { background: #3498db; }
+        .indicator-3 { background: #e74c3c; }
+        .indicator-4 { background: #f1c40f; }
+
+        .diagram-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+
+        .legend-1 { background: #2ecc71; }
+        .legend-2 { background: #3498db; }
+        .legend-3 { background: #e74c3c; }
+        .legend-4 { background: #f1c40f; }
+
+        .personality-summary {
+            background: #f8f9fa;
+            border-left: 4px solid #9b59b6;
+            border-radius: 8px;
+            margin-top: 30px;
+            padding: 20px;
+        }
+
+        .personality-details {
+            margin-top: 30px;
+        }
+
+        .personality-quadrant {
+            margin-bottom: 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .quadrant-header {
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px;
+            cursor: pointer;
+        }
+
+        .quadrant-header h4 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .expand-btn {
+            background: none;
+            color: #3498db;
+            font-size: 22px;
+            font-weight: 700;
+            padding: 0;
+        }
+
+        .quadrant-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+            padding: 0 15px;
+        }
+
+        .quadrant-content.expanded {
+            max-height: 1000px;
+            padding: 15px;
+        }
+
+        .quadrant-content h5 {
+            margin: 14px 0 6px;
+            color: #2c3e50;
+        }
+
+        .quadrant-content ul {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .quadrant-content li {
+            margin-bottom: 5px;
+        }
+
+        .strengths { color: #27ae60; }
+        .challenges { color: #e74c3c; }
+        .careers { color: #3498db; }
+        .interesting { color: #9b59b6; }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .question-grid,
+            .results-content,
+            .column-descriptions {
+                grid-template-columns: 1fr;
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .language-toggle {
+                justify-content: flex-start;
+            }
+
+            .circular-diagram {
+                width: 250px;
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="brand">
+                    <h1 id="mainTitle">Four colour personality test</h1>
+                    <p class="tagline" id="taglineText">Find your colour understand yourself</p>
+                </div>
+                <div class="language-toggle" aria-label="Language selector">
+                    <button class="lang-btn active" data-lang="en" type="button">English</button>
+                    <button class="lang-btn" data-lang="af" type="button">Afrikaans</button>
+                    <button class="lang-btn" data-lang="nso" type="button">Sepedi</button>
+                </div>
+            </div>
+            <h2 id="headerSubtitle">Thinking Styles Assessment</h2>
+        </header>
+
+        <section class="instructions">
+            <h3 id="instructionsTitle">Directions:</h3>
+            <p id="instructionsText">Read each set of words and select the two within each set that best describes you.</p>
+        </section>
+
+        <div class="error-message" id="errorMessage">Please select exactly two options for each question.</div>
+
+        <div class="question-grid" id="questionsContainer"></div>
+
+        <div class="buttons">
+            <button id="calculateBtn" type="button">Calculate Results</button>
+            <button id="resetBtn" class="reset" type="button">Reset Test</button>
+        </div>
+
+        <section class="results" id="resultsSection">
+            <h2 id="resultsHeading">Your Results</h2>
+
+            <div class="results-content">
+                <div>
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th id="colHeader">Column</th>
+                                <th id="totalHeader">Total</th>
+                                <th>×4</th>
+                                <th id="finalHeader">Final Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTable"></tbody>
+                    </table>
+
+                    <div class="interpretation">
+                        <h3 id="interpretationTitle">Interpretation</h3>
+                        <p id="interpretationText">The box with the highest number describes how you most often process information.</p>
+
+                        <div class="column-descriptions">
+                            <div class="column-box">
+                                <div class="column-title">Column I - Concrete Sequential (CS)</div>
+                                <p>Practical, organized, and detail-oriented. Prefers structured environments and step-by-step instructions.</p>
+                            </div>
+                            <div class="column-box">
+                                <div class="column-title">Column II - Abstract Sequential (AS)</div>
+                                <p>Analytical, logical, and intellectual. Enjoys theories, research, and independent study.</p>
+                            </div>
+                            <div class="column-box">
+                                <div class="column-title">Column III - Abstract Random (AR)</div>
+                                <p>Emotional, holistic, and people-oriented. Learns through discussion and personal connections.</p>
+                            </div>
+                            <div class="column-box">
+                                <div class="column-title">Column IV - Concrete Random (CR)</div>
+                                <p>Intuitive, innovative, and independent. Prefers experimentation and discovering possibilities.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="diagram-container">
+                        <div class="circular-diagram">
+                            <div class="circle-base quadrant-1"></div>
+                            <div class="circle-base quadrant-2"></div>
+                            <div class="circle-base quadrant-3"></div>
+                            <div class="circle-base quadrant-4"></div>
+
+                            <div class="concentric-circles circle-20"></div>
+                            <div class="concentric-circles circle-40"></div>
+
+                            <div class="axis-lines">
+                                <div class="axis-line vertical-line"></div>
+                                <div class="axis-line horizontal-line"></div>
+                            </div>
+
+                            <div class="score-markers" id="scoreMarkers"></div>
+                            <div class="score-labels" id="scoreLabels"></div>
+
+                            <div class="quadrant-labels">
+                                <div class="quadrant-label quadrant-1-label">IV</div>
+                                <div class="quadrant-label quadrant-2-label">I</div>
+                                <div class="quadrant-label quadrant-3-label">II</div>
+                                <div class="quadrant-label quadrant-4-label">III</div>
+                            </div>
+
+                            <div class="result-indicators" id="resultIndicators"></div>
+                        </div>
+                    </div>
+
+                    <div class="diagram-legend">
+                        <div class="legend-item">
+                            <div class="legend-color legend-1"></div>
+                            <span id="legend1">Column I (Green)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color legend-2"></div>
+                            <span id="legend2">Column II (Blue)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color legend-3"></div>
+                            <span id="legend3">Column III (Red)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color legend-4"></div>
+                            <span id="legend4">Column IV (Yellow)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="personality-summary">
+                <h3 id="profileTitle">Your Thinking Style Profile</h3>
+                <p id="profileText">This assessment reveals your preferred thinking styles based on the four-quadrant model. Each quadrant represents a distinct approach to processing information, problem-solving, and interacting with the world. Your unique combination of these styles influences how you learn, work, and communicate. Understanding your profile can help you leverage your strengths and recognize areas for growth.</p>
+            </div>
+
+            <div class="personality-details" id="personalityDetails"></div>
+        </section>
+
+        <footer>
+            <p></p>
+        </footer>
+    </div>
+
+    <script>
+        const scoringKey = {
+            1: { a: 'III', b: 'IV', c: 'I', d: 'II' },
+            2: { a: 'I', b: 'III', c: 'II', d: 'IV' },
+            3: { a: 'II', b: 'I', c: 'IV', d: 'III' },
+            4: { a: 'III', b: 'I', c: 'II', d: 'IV' },
+            5: { a: 'I', b: 'III', c: 'II', d: 'IV' },
+            6: { a: 'III', b: 'I', c: 'II', d: 'IV' },
+            7: { a: 'III', b: 'I', c: 'IV', d: 'II' },
+            8: { a: 'II', b: 'III', c: 'I', d: 'IV' },
+            9: { a: 'II', b: 'III', c: 'IV', d: 'I' },
+            10: { a: 'I', b: 'III', c: 'II', d: 'IV' },
+            11: { a: 'IV', b: 'II', c: 'III', d: 'I' },
+            12: { a: 'III', b: 'IV', c: 'I', d: 'II' },
+            13: { a: 'III', b: 'I', c: 'IV', d: 'II' },
+            14: { a: 'I', b: 'III', c: 'II', d: 'IV' },
+            15: { a: 'I', b: 'III', c: 'II', d: 'IV' }
+        };
+
+        const englishQuestions = [
+            { number: 1, options: [{ letter: 'a', text: 'Creative', tooltip: 'Enjoys creating new ideas and thinking outside the box' }, { letter: 'b', text: 'Investigative', tooltip: 'Naturally curious, enjoys research and discovery' }, { letter: 'c', text: 'Realistic', tooltip: 'Practical, focuses on facts and observable reality' }, { letter: 'd', text: 'Analytical', tooltip: 'Breaks things into parts, looks for logical connections' }] },
+            { number: 2, options: [{ letter: 'a', text: 'Organised', tooltip: 'Neat, orderly and structured approach' }, { letter: 'b', text: 'Adaptable', tooltip: 'Can change easily, flexible in different situations' }, { letter: 'c', text: 'Critical', tooltip: 'Evaluates ideas and arguments on their merits' }, { letter: 'd', text: 'Inquisitive', tooltip: 'Asks many questions, wants to know and understand everything' }] },
+            { number: 3, options: [{ letter: 'a', text: 'Debating', tooltip: 'Enjoys intellectual challenges and disagreements' }, { letter: 'b', text: 'Getting to the point', tooltip: 'Direct and focused on the main issue' }, { letter: 'c', text: 'Creating', tooltip: 'Likes to build, design or make new things' }, { letter: 'd', text: 'Connecting to people', tooltip: 'Builds relationships and connects emotionally' }] },
+            { number: 4, options: [{ letter: 'a', text: 'Personal approach', tooltip: 'Looks at situations from a personal perspective' }, { letter: 'b', text: 'Practical', tooltip: 'Focuses on what works and is useful' }, { letter: 'c', text: 'Like to learn', tooltip: 'Lifelong learner who enjoys gaining knowledge' }, { letter: 'd', text: 'Adventurous', tooltip: 'Seeks new experiences and risks' }] },
+            { number: 5, options: [{ letter: 'a', text: 'Precise', tooltip: 'Pays attention to detail and accuracy' }, { letter: 'b', text: 'Flexible', tooltip: 'Adapts well to changing circumstances' }, { letter: 'c', text: 'Systematic', tooltip: 'Follows clear systems and steps' }, { letter: 'd', text: 'Inventive', tooltip: 'Finds clever solutions and new ideas' }] },
+            { number: 6, options: [{ letter: 'a', text: 'Sharing', tooltip: 'Enjoys sharing knowledge and ideas with others' }, { letter: 'b', text: 'Orderly', tooltip: 'Prefers structure, routine, and patterns' }, { letter: 'c', text: 'Practical and functional', tooltip: 'Focuses on usefulness and effectiveness' }, { letter: 'd', text: 'Independent', tooltip: 'Works alone and relies on self-direction' }] },
+            { number: 7, options: [{ letter: 'a', text: 'Competitive', tooltip: 'Thrives on competition and winning' }, { letter: 'b', text: 'Perfectionist', tooltip: 'Strives for excellence and flawlessness' }, { letter: 'c', text: 'Cooperative', tooltip: 'Enjoys working with others in teams' }, { letter: 'd', text: 'Logical', tooltip: 'Uses reasoning and logic to decide' }] },
+            { number: 8, options: [{ letter: 'a', text: 'Thinker', tooltip: 'Spends time reflecting and thinking deeply' }, { letter: 'b', text: 'Sensitive', tooltip: 'Attuned to emotions and other people' }, { letter: 'c', text: 'Hardworking', tooltip: 'Dedicated and disciplined' }, { letter: 'd', text: 'Risk-taking', tooltip: 'Willing to take calculated risks' }] },
+            { number: 9, options: [{ letter: 'a', text: 'Reader', tooltip: 'Enjoys reading and absorbing information' }, { letter: 'b', text: 'People person', tooltip: 'Drawn to social interaction and people' }, { letter: 'c', text: 'Problem Solver', tooltip: 'Enjoys the challenge of solving issues' }, { letter: 'd', text: 'Planner', tooltip: 'Likes to organize and think ahead' }] },
+            { number: 10, options: [{ letter: 'a', text: 'Memorize', tooltip: 'Good at remembering facts and information' }, { letter: 'b', text: 'Associate', tooltip: 'Sees connections between ideas' }, { letter: 'c', text: 'Think-through', tooltip: 'Takes time to consider carefully' }, { letter: 'd', text: 'New ideas', tooltip: 'Enjoys generating original concepts' }] },
+            { number: 11, options: [{ letter: 'a', text: 'Change things', tooltip: 'Enjoys transformation and improvement' }, { letter: 'b', text: 'Judge others', tooltip: 'Quickly evaluates people and situations' }, { letter: 'c', text: 'Spontaneous (Unplanned)', tooltip: 'Lives in the moment and improvises' }, { letter: 'd', text: 'Wants direction', tooltip: 'Prefers clear instructions and guidance' }] },
+            { number: 12, options: [{ letter: 'a', text: 'Communicating', tooltip: 'Good with words, explains and persuades' }, { letter: 'b', text: 'Discovering', tooltip: 'Enjoys exploring unknown territory' }, { letter: 'c', text: 'Cautious', tooltip: 'Takes time to evaluate risk before acting' }, { letter: 'd', text: 'Reasoning', tooltip: 'Makes decisions through logic and reason' }] },
+            { number: 13, options: [{ letter: 'a', text: 'Challenging', tooltip: 'Enjoys intellectual and physical challenges' }, { letter: 'b', text: 'Learn by doing', tooltip: 'Learns through hands-on experience' }, { letter: 'c', text: 'Caring', tooltip: 'Shows empathy and concern for others' }, { letter: 'd', text: 'Examining', tooltip: 'Asks questions and investigates' }] },
+            { number: 14, options: [{ letter: 'a', text: 'Completing work', tooltip: 'Driven to finish and complete tasks' }, { letter: 'b', text: 'Seeing possibilities', tooltip: 'Sees potential and opportunity' }, { letter: 'c', text: 'Gaining ideas', tooltip: 'Enjoys generating ideas and concepts' }, { letter: 'd', text: 'Clarify', tooltip: 'Makes things clear and understandable' }] },
+            { number: 15, options: [{ letter: 'a', text: 'Doing', tooltip: 'Action-oriented and likes results' }, { letter: 'b', text: 'Feeling', tooltip: 'Decides based on values and emotion' }, { letter: 'c', text: 'Thinking', tooltip: 'Analyzes logically and objectively' }, { letter: 'd', text: 'Experimenting new things', tooltip: 'Enjoys testing new approaches' }] }
+        ];
+
+        const afrikaansQuestions = [
+            { number: 1, options: [{ letter: 'a', text: 'Kreatief', tooltip: 'Geniet om nuwe idees te skep en out-of-the-box te dink' }, { letter: 'b', text: 'Ondersoekend', tooltip: 'Natuurlike nuuskierigheid, hou van navorsing en ontdekking' }, { letter: 'c', text: 'Realisties', tooltip: 'Prakties, fokus op feite en waarneembare realiteit' }, { letter: 'd', text: 'Analities', tooltip: 'Breek dinge af in dele, soek logiese verbande' }] },
+            { number: 2, options: [{ letter: 'a', text: 'Georganiseerd', tooltip: 'Skoon, ordelike en gestruktureerde benadering' }, { letter: 'b', text: 'Aanpasbaar', tooltip: 'Kan maklik verander, buigsaam in verskillende situasies' }, { letter: 'c', text: 'Krities', tooltip: 'Evalueer idees en argumente op meriete' }, { letter: 'd', text: 'Nuuskierig', tooltip: 'Stel baie vrae, wil alles weet en verstaan' }] },
+            { number: 3, options: [{ letter: 'a', text: 'Debatterend', tooltip: 'Geniet intellektuele uitdagings en meningsverskille' }, { letter: 'b', text: 'Reguit na die punt', tooltip: 'Direk en fokus op die hoofsaak' }, { letter: 'c', text: 'Skepwend', tooltip: 'Geniet om nuwe dinge te maak of te ontwerp' }, { letter: 'd', text: 'Verbind met mense', tooltip: 'Bou maklik verhoudings, empaties en sosiaal' }] },
+            { number: 4, options: [{ letter: 'a', text: 'Persoonlike benadering', tooltip: 'Beskou situasies vanuit persoonlike perspektief' }, { letter: 'b', text: 'Prakties', tooltip: 'Fokus op wat werk en toepasbaar is' }, { letter: 'c', text: 'Hou van leer', tooltip: 'Lewenslange leerder, geniet kennis opdoen' }, { letter: 'd', text: 'Avontuurlustig', tooltip: 'Soek nuwe ervarings en is avontuurlustig' }] },
+            { number: 5, options: [{ letter: 'a', text: 'Presies', tooltip: 'Aandag aan detail, akkuraat en noukeurig' }, { letter: 'b', text: 'Buigsaam', tooltip: 'Kan aanpas by veranderende omstandighede' }, { letter: 'c', text: 'Sistematies', tooltip: 'Volg stelselmatige prosesse en stappe' }, { letter: 'd', text: 'Vindingryk', tooltip: 'Vind slim oplossings, innovatief' }] },
+            { number: 6, options: [{ letter: 'a', text: 'Deel', tooltip: 'Geniet om kennis en idees met ander te deel' }, { letter: 'b', text: 'Ordelijk', tooltip: 'Hou van orde, struktuur en patrone' }, { letter: 'c', text: 'Prakties en funksioneel', tooltip: 'Fokus op nut en bruikbaarheid' }, { letter: 'd', text: 'Onafhanklik', tooltip: 'Werke alleen, selfgerig en selfstandig' }] },
+            { number: 7, options: [{ letter: 'a', text: 'Mededingend', tooltip: 'Geniet kompetisie en om te wen' }, { letter: 'b', text: 'Perfeksionisties', tooltip: 'Streef na uitnemendheid en foutlose werk' }, { letter: 'c', text: 'Samewerkend', tooltip: 'Werke graag saam in groepe of spanne' }, { letter: 'd', text: 'Logies', tooltip: 'Gebruik rede en logika om tot gevolgtrekkings te kom' }] },
+            { number: 8, options: [{ letter: 'a', text: 'Denker', tooltip: 'Spandeer tyd aan refleksie en diepte-denke' }, { letter: 'b', text: 'Sensitief', tooltip: 'Aandagtig op emosies en gevoelens van ander' }, { letter: 'c', text: 'Werksaam', tooltip: 'Toegewy, gedissiplineerd en volhardend' }, { letter: 'd', text: 'Risiko-neemend', tooltip: 'Bereid om berekende risks te neem' }] },
+            { number: 9, options: [{ letter: 'a', text: 'Leser', tooltip: 'Geniet om te lees en inligting te absorbeer' }, { letter: 'b', text: 'Mens-persoon', tooltip: 'Trek aan na sosiale interaksies en mense' }, { letter: 'c', text: 'Probleem-oplosser', tooltip: 'Geniet die uitdaging om probleme op te los' }, { letter: 'd', text: 'Beplanner', tooltip: 'Hou van vooruitbeplanning en organisasie' }] },
+            { number: 10, options: [{ letter: 'a', text: 'Memoriseer', tooltip: 'Goed met feite en inligting onthou' }, { letter: 'b', text: 'Assosieer', tooltip: 'Sien verbande tussen verskillende idees' }, { letter: 'c', text: 'Deurdink', tooltip: 'Neem tyd om dinge deeglik te oorweeg' }, { letter: 'd', text: 'Nuwe idees', tooltip: 'Geniet om nuwe konsepte en benaderings te bedink' }] },
+            { number: 11, options: [{ letter: 'a', text: 'Verander dinge', tooltip: 'Geniet transformasie en verbetering' }, { letter: 'b', text: 'Oordeel ander', tooltip: 'Maak vinnig evaluasies van mense en situasies' }, { letter: 'c', text: 'Spontaan (Onbepland)', tooltip: 'Leef in die oomblik, improviseer maklik' }, { letter: 'd', text: 'Verlang rigting', tooltip: 'Verkies duidelike instruksies en leiding' }] },
+            { number: 12, options: [{ letter: 'a', text: 'Kommunikeer', tooltip: 'Goed met woorde, verduidelik en oorreed' }, { letter: 'b', text: 'Ontdek', tooltip: 'Natuurlike ontdekkingsreisiger, soek nuwe dinge' }, { letter: 'c', text: 'Versigtig', tooltip: 'Neem tyd om risikos te evalueer voor optrede' }, { letter: 'd', text: 'Rasioneel', tooltip: 'Maak besluite gebaseer op logika en rede' }] },
+            { number: 13, options: [{ letter: 'a', text: 'Uitdagend', tooltip: 'Geniet intellektuele en fisiese uitdagings' }, { letter: 'b', text: 'Leer deur te doen', tooltip: 'Hands-on leerder, praktiese ervaring' }, { letter: 'c', text: 'Omgee', tooltip: 'Toon medelye en sorg vir ander' }, { letter: 'd', text: 'Ondersoekend', tooltip: 'Stel vrae en ondersoek verskynsels' }] },
+            { number: 14, options: [{ letter: 'a', text: 'Voltooi werk', tooltip: 'Gedrewe om take te voltooi en af te handel' }, { letter: 'b', text: 'Sien moontlikhede', tooltip: 'Sien potensiaal en geleenthede' }, { letter: 'c', text: 'Kry idees', tooltip: 'Geniet om nuwe idees te genereer' }, { letter: 'd', text: 'Verduidelik', tooltip: 'Maak dinge duidelik en begrypbaar' }] },
+            { number: 15, options: [{ letter: 'a', text: 'Doen', tooltip: 'Aksie-georiënteerd, hou van dinge gedoen kry' }, { letter: 'b', text: 'Voel', tooltip: 'Maak besluite gebaseer op waardes en emosies' }, { letter: 'c', text: 'Dink', tooltip: 'Analiseer situasies logies en objektief' }, { letter: 'd', text: 'Eksperimenteer met nuwe dinge', tooltip: 'Geniet om nuwe benaderings te probeer' }] }
+        ];
+
+        const sepediQuestions = [
+            { number: 1, options: [{ letter: 'a', text: 'Bohlale', tooltip: 'Go thabela go hlangwa ga dikgopolo tše mpsha le go nagana ka tsela e sa tlwaelegago' }, { letter: 'b', text: 'Dinyakišišo', tooltip: 'Kgahlego ya tlhago, go rata dinyakišišo le go hwetša ditaba' }, { letter: 'c', text: 'Nnete', tooltip: 'Maemo, go lebanya dintlha le nnete e bonagalago' }, { letter: 'd', text: 'Tlhatlhobo', tooltip: 'Go kgaoga ga ditaba ka karolo, go nyaka dikgokagano tše di nago le kgopolo' }] },
+            { number: 2, options: [{ letter: 'a', text: 'Go rulaganywa', tooltip: 'Mokgwa o hlatsehileng, o rulagantšwego le o sebopegong' }, { letter: 'b', text: 'Go fetoga', tooltip: 'Go kgona go fetoga ka bonolo, go fetofetoga maemong a go fapana' }, { letter: 'c', text: 'Go sekaseka', tooltip: 'Go lekola dikgopolo le dikanegelo ka botlalo' }, { letter: 'd', text: 'Kgahlego', tooltip: 'Go botšiša dipotšišo tše dintši, go nyaka go tseba le go kwešiša tšohle' }] },
+            { number: 3, options: [{ letter: 'a', text: 'Kanegelo', tooltip: 'Go thabela diteko tša bohlale le diphapano tša megopolo' }, { letter: 'b', text: 'Go lebanya ntlha', tooltip: 'Go otloloha le go lebanya taba ye kgolo' }, { letter: 'c', text: 'Go hlangwa', tooltip: 'Go thabela go hlangwa ga ditaba tše mpsha kapa go raloka' }, { letter: 'd', text: 'Kamano le batho', tooltip: 'Go aga dikamano ka bonolo, go utswela bohloko le go ba le kgokagano' }] },
+            { number: 4, options: [{ letter: 'a', text: 'Mokgwa wa motho', tooltip: 'Go lebiša maemo go tšwa ponong ya motho' }, { letter: 'b', text: 'Maemo', tooltip: 'Go lebanya seo se šomago le seo se dirišwago' }, { letter: 'c', text: 'Go rata go ithuta', tooltip: 'Moithuti wa bophelo ka botlalo, go thabela go hwetša tsebo' }, { letter: 'd', text: 'Boitapologo', tooltip: 'Go nyaka maitemogelo a mpsha le go ba le boitapologo' }] },
+            { number: 5, options: [{ letter: 'a', text: 'Go nepagala', tooltip: 'Tlhokomelo ya dintlha, go nepagala le go se fele' }, { letter: 'b', text: 'Go fetofetoga', tooltip: 'Go kgona go amogela maemo a a fetogago' }, { letter: 'c', text: 'Mekgwa', tooltip: 'Go latela mekgwa e rulagantšwego le ditsela' }, { letter: 'd', text: 'Bohlale', tooltip: 'Go hwetša ditharollo tše bohlale, go hlangwa' }] },
+            { number: 6, options: [{ letter: 'a', text: 'Kabo', tooltip: 'Go thabela go abelana tsebo le dikgopolo le ba bangwe' }, { letter: 'b', text: 'Taetšo', tooltip: 'Go rata taetšo, sebopego le ditshwantsho' }, { letter: 'c', text: 'Maemo le tshebetšo', tooltip: 'Go lebanya molemo le tshebetšo' }, { letter: 'd', text: 'Boikemela', tooltip: 'Go šoma o le mongwe, go ikgafela le go ikemela' }] },
+            { number: 7, options: [{ letter: 'a', text: 'Phadišano', tooltip: 'Go thabela phadišano le go fenya' }, { letter: 'b', text: 'Go felela', tooltip: 'Go lebeletše go se fele le mošomo o se nago phošo' }, { letter: 'c', text: 'Tirišano', tooltip: 'Go rata go šoma mmogo diphuthegong kapa dihlopheng' }, { letter: 'd', text: 'Kgopolo', tooltip: 'Go diriša tshekatsheko le kgopolo go fihlela ditshwetšo' }] },
+            { number: 8, options: [{ letter: 'a', text: 'Monagani', tooltip: 'Go sepediša nako go nagana ka botlalo le go ipshina' }, { letter: 'b', text: 'Go kwa', tooltip: 'Go eletsa maikutlo le dikwelo tša ba bangwe' }, { letter: 'c', text: 'Mošomo', tooltip: 'Go ikemišetša, go ba le taolo le go se fele' }, { letter: 'd', text: 'Go tšea dikotsi', tooltip: 'Go ikemišetša go tšea dikotsi tše di baletšwego' }] },
+            { number: 9, options: [{ letter: 'a', text: 'Mmadi', tooltip: 'Go thabela go bala le go nweša tshedimošo' }, { letter: 'b', text: 'Motho wa batho', tooltip: 'Go gogelwa ke kamano le batho le go ba le kgokagano' }, { letter: 'c', text: 'Morarolli wa mathata', tooltip: 'Go thabela teko ya go rarolla mathata' }, { letter: 'd', text: 'Molebeledi', tooltip: 'Go rata go beakanya le go nagana ka pele' }] },
+            { number: 10, options: [{ letter: 'a', text: 'Go gopola', tooltip: 'Go botse go gopola dintlha le tshedimošo' }, { letter: 'b', text: 'Go amana', tooltip: 'Go bona dikgokagano magareng ga dikgopolo' }, { letter: 'c', text: 'Go nagana ka botlalo', tooltip: 'Go tšea nako go nagana ka tsinkelo' }, { letter: 'd', text: 'Dikgopolo tše diswa', tooltip: 'Go thabela go hlangwa ga dikgopolo tše diswa' }] },
+            { number: 11, options: [{ letter: 'a', text: 'Go fetola dilo', tooltip: 'Go thabela phetogo le kaonafatšo' }, { letter: 'b', text: 'Go ahlola batho', tooltip: 'Go lekola batho le maemo ka potlako' }, { letter: 'c', text: 'Go ikgoga ka tsela e sa rulagantšwego', tooltip: 'Go phela ka nako ye e lego gona le go ikgoga' }, { letter: 'd', text: 'Go nyaka tatelano', tooltip: 'Go rata ditaelo tše di hlakileng le tatelano' }] },
+            { number: 12, options: [{ letter: 'a', text: 'Go buisana', tooltip: 'Go botse ka mantšu, go hlaloša le go kgonthiša' }, { letter: 'b', text: 'Go utulla', tooltip: 'Go rata go utulla lefelo le le sa tsebjego' }, { letter: 'c', text: 'Go hlokomela', tooltip: 'Go tšea nako go lekola kotsi pele ga go itšea' }, { letter: 'd', text: 'Go ruma', tooltip: 'Go tsea diphetho ka kgopolo le lebaka' }] },
+            { number: 13, options: [{ letter: 'a', text: 'Go hlabolla', tooltip: 'Go thabela diphepetšo tša bohlale le tša mmereko' }, { letter: 'b', text: 'Go ithuta ka go dira', tooltip: 'Go ithuta ka maitemogelo a ka sešupeng' }, { letter: 'c', text: 'Go hlokomela', tooltip: 'Go bontšha kgaugelo le go tlhokomelo go ba bangwe' }, { letter: 'd', text: 'Go nyakišiša', tooltip: 'Go botšiša dipotšišo le go nyakišiša' }] },
+            { number: 14, options: [{ letter: 'a', text: 'Go fetsa mošomo', tooltip: 'Go kganna go fetsa le go dira mediro' }, { letter: 'b', text: 'Go bona menyetla', tooltip: 'Go bona bokgoni le menyetla' }, { letter: 'c', text: 'Go hwetša dikgopolo', tooltip: 'Go thabela go tšweletša dikgopolo' }, { letter: 'd', text: 'Go hlaloša', tooltip: 'Go dira dilo gore di hlakile le go kwešišega' }] },
+            { number: 15, options: [{ letter: 'a', text: 'Go dira', tooltip: 'Go šoma ka ketso le go rata dipoelo' }, { letter: 'b', text: 'Go kwa', tooltip: 'Go tšea diphetho go ya ka ditekanyetso le maikutlo' }, { letter: 'c', text: 'Go nagana', tooltip: 'Go sekaseka ka kgopolo le ka toka' }, { letter: 'd', text: 'Go leka dilo tše diswa', tooltip: 'Go thabela go leka mekgwa e mešwa' }] }
+        ];
+
+        const translations = {
+            en: {
+                title: 'Four colour personality test',
+                tagline: 'Find your colour understand yourself',
+                subtitle: 'Thinking Styles Assessment',
+                instructionsTitle: 'Directions:',
+                instructionsText: 'Read each set of words and select the two within each set that best describes you.',
+                error: 'Please select exactly two options for each question.',
+                calculate: 'Calculate Results',
+                reset: 'Reset Test',
+                results: 'Your Results',
+                columns: ['Column', 'Total', 'Final Score'],
+                interpretationTitle: 'Interpretation',
+                interpretationText: 'The box with the highest number describes how you most often process information.',
+                dominant: 'Your dominant thinking style is Column',
+                profileTitle: 'Your Thinking Style Profile',
+                profileText: 'This assessment reveals your preferred thinking styles based on the four-quadrant model. Each quadrant represents a distinct approach to processing information, problem-solving, and interacting with the world. Your unique combination of these styles influences how you learn, work, and communicate. Understanding your profile can help you leverage your strengths and recognize areas for growth.',
+                legend: ['Column I (Green)', 'Column II (Blue)', 'Column III (Red)', 'Column IV (Yellow)'],
+                strengthsLabel: 'Strengths',
+                challengesLabel: 'Potential Challenges',
+                careersLabel: 'Ideal Career Paths',
+                factLabel: 'Interesting Facts',
+                quadrantDetails: [
+                    { name: 'Column I - Concrete Sequential (Green)', strengths: ['Highly organized and methodical', 'Excellent at following procedures and instructions', 'Reliable and consistent in their work', 'Good at creating structure and order', 'Practical problem-solver'], challenges: ['May struggle with ambiguity or unclear instructions', 'Can be resistant to change', 'Might overlook creative alternatives', 'May have difficulty with abstract concepts'], careers: ['Project management', 'Accounting or finance', 'Engineering', 'Administration', 'Logistics and operations'], interesting: 'Concrete Sequential thinkers often excel in environments with clear expectations and structured processes. They are the backbone of organizations that require precision and reliability.' },
+                    { name: 'Column II - Abstract Sequential (Blue)', strengths: ['Excellent analytical and critical thinking skills', 'Strong ability to understand complex theories', 'Good at research and information gathering', 'Logical and objective decision-making', 'Ability to see patterns and connections'], challenges: ['May overanalyze situations', 'Can be perceived as cold or detached', 'Might struggle with emotionally charged situations', 'May have difficulty with practical application'], careers: ['Research and development', 'Data analysis', 'Strategic planning', 'Academia', 'Systems architecture'], interesting: 'Abstract Sequential thinkers are often the innovators and theorists who push the boundaries of knowledge. They thrive in environments that value intellectual curiosity and evidence-based decision making.' },
+                    { name: 'Column III - Abstract Random (Red)', strengths: ['Highly empathetic and intuitive', 'Excellent interpersonal skills', 'Ability to see the big picture', 'Creative and imaginative', 'Skilled at building relationships'], challenges: ['May struggle with strict deadlines', 'Can be overly sensitive to criticism', 'Might have difficulty with logical analysis', 'May avoid conflict'], careers: ['Counseling and therapy', 'Teaching and education', 'Human resources', 'Creative arts', 'Customer relations'], interesting: 'Abstract Random thinkers are often the "heart" of organizations, creating harmony and fostering collaboration. They excel in roles that require understanding human behavior and emotions.' },
+                    { name: 'Column IV - Concrete Random (Yellow)', strengths: ['Innovative and resourceful', 'Excellent problem-solving skills', 'Adaptable and flexible', 'Willing to take calculated risks', 'Good at improvisation'], challenges: ['May be impatient with routine tasks', 'Can be perceived as impulsive', 'Might struggle with long-term planning', 'May overlook important details'], careers: ['Entrepreneurship', 'Marketing and advertising', 'Product development', 'Journalism', 'Emergency services'], interesting: 'Concrete Random thinkers are often the trailblazers who thrive in dynamic environments. They are natural problem-solvers who excel when given freedom to experiment and innovate.' }
+                ]
+            },
+            af: {
+                title: '4 kleur persoonlikheids toets',
+                tagline: 'Wat is jou kleur',
+                subtitle: 'Denkstyl Assessering',
+                instructionsTitle: 'Instruksies:',
+                instructionsText: 'Lees elke stel woorde en merk die twee woorde binne elke stel wat jou die beste beskryf.',
+                error: 'Kies asseblief presies twee opsies vir elke vraag.',
+                calculate: 'Bereken Resultate',
+                reset: 'Herbegin Toets',
+                results: 'Jou Resultate',
+                columns: ['Kolom', 'Totaal', 'Finale Telling'],
+                interpretationTitle: 'Interpretasie',
+                interpretationText: 'Die kolom met die hoogste telling beskryf hoe jy mees gereeld inligting verwerk.',
+                dominant: 'Jou dominante denkstyl is Kolom',
+                profileTitle: 'Jou Denkstyl-profiel',
+                profileText: 'Hierdie assessering onthul jou voorkeur-denkstyle volgens die vier-kvadrantmodel. Elke kwadrant verteenwoordig ’n unieke manier om inligting te verwerk, probleme op te los en met die wêreld in interaksie te tree. Jou unieke kombinasie van hierdie style beïnvloed hoe jy leer, werk en kommunikeer. Om jou profiel te verstaan kan jou help om jou sterkpunte te benut en groeigebiede te erken.',
+                legend: ['Kolom I (Groen)', 'Kolom II (Blou)', 'Kolom III (Rooi)', 'Kolom IV (Geel)'],
+                strengthsLabel: 'Sterkpunte',
+                challengesLabel: 'Moontlike uitdagings',
+                careersLabel: 'Ideale loopbane',
+                factLabel: 'Interessante feite',
+                quadrantDetails: [
+                    { name: 'Kolom I - Konkreet Opeenvolgend (KO)', strengths: ['Uitstekend georganiseer en stelselmatig', 'Goed met prosedures en instruksies', 'Betroubaar en konsekwent', 'Skep orde en struktuur', 'Praktiese probleemoplosser'], challenges: ['Suig soms met dubbelsinnigheid of onduidelike instruksies', 'Kan weerstand bied teen verandering', 'Kan kreatiewe alternatiewe misgekyk', 'Kan probleme met abstrakte konsepte hê'], careers: ['Projekbestuur', 'Rekeningkunde of finansies', 'Ingenieurswese', 'Administrasie', 'Logistiek en bedrywighede'], interesting: 'Konkreet Opeenvolgende denkers presteer dikwels in omgewings met duidelike verwagtinge en gestruktureerde prosesse.' },
+                    { name: 'Kolom II - Abstrak Opeenvolgend (AO)', strengths: ['Analities en krities', 'Sterk begrip van komplekse teorieë', 'Goed in navorsing en inligtinginsameling', 'Logiese, objektiewe besluitneming', 'Sien patrone en verbande'], challenges: ['Mag te veel ontleed', 'Kan koud of afstandlik voorkom', 'Struikel met emosioneel gelaaide situasies', 'Kan moeite hê met praktiese toepassing'], careers: ['Navorsing en ontwikkeling', 'Data-analise', 'Strategiese beplanning', 'Akademie', 'Stelselsargitektuur'], interesting: 'Abstrak Opeenvolgende denkers is dikwels innovatore en teoretici wat kennis uitbrei.' },
+                    { name: 'Kolom III - Abstrak Ewekansig (AE)', strengths: ['Empaties en intuïtief', 'Uitstekende interpersoonlike vaardighede', 'Sien die groter prentjie', 'Kreatief en innoverend', 'Goed in die bou van verhoudings'], challenges: ['Struikel met streng sperdatums', 'Kan te sensitief wees vir kritiek', 'Moeilik met logiese analise', 'Vermy konflik'], careers: ['Berading en terapie', 'Onderwys', 'Menslike hulpbronne', 'Kreatiewe kunste', 'Kliëntediens'], interesting: 'Abstrak Ewekansige denkers is dikwels die "hart" van organisasies en bevorder samewerking.' },
+                    { name: 'Kolom IV - Konkreet Ewekansig (KE)', strengths: ['Innoverend en vindingryk', 'Uitstekende probleemoplossing', 'Aanpasbaar en buigsaam', 'Bereid om berekende risiko te neem', 'Goed in improvisasie'], challenges: ['Kan ongeduldig wees met roetinewerk', 'Kan impulsief voorkom', 'Moeilikheid met langtermynbeplanning', 'Kan belangrike besonderhede misgekyk'], careers: ['Entrepreneurship', 'Bemarking en advertensie', 'Produkontwikkeling', 'Joernalistiek', 'Nooddienste'], interesting: 'Konkreet Ewekansige denkers is die baanbrekers wat in dinamiese omgewings floreer.' }
+                ]
+            },
+            nso: {
+                title: 'Teko ya botho ya mebala ye 4',
+                tagline: 'Hwetša mmala wa gago o itshwale',
+                subtitle: 'Tekolo ya Mekgwa ya Go Nagana',
+                instructionsTitle: 'Ditaelo:',
+                instructionsText: 'Bala sete ye nngwe le ye nngwe ya mantšu gomme o kgethe mantšu a mabedi ka seteng ye nngwe le ye nngwe ao a go hlalosago gabotse.',
+                error: 'Ke kopa o kgethe dikgetho tše pedi fela go potšišo ye nngwe le ye nngwe.',
+                calculate: 'Bala Dipoelo',
+                reset: 'Thoma Ka Mosa',
+                results: 'Dipoelo tša Gago',
+                columns: ['Kholomo', 'Kakaretšo', 'Palo ya Mafelelo'],
+                interpretationTitle: 'Tlhaloso',
+                interpretationText: 'Kholomo ye e nago palo ye kgolokgolo e hlalosa gore o hwetša tshedimošo ka mokgwa ofe.',
+                dominant: 'Mokgwa wa gago wa go nagana o kaone go feta ke Kholomo',
+                profileTitle: 'Profaele ya Mokgwa wa Gago wa Go Nagana',
+                profileText: 'Teko ye e utolla mekgwa ya gago ya go nagana go ya ka mokgwa wa dikarolo tše nne. Karolo ye nngwe le ye nngwe e emela tsela ye e ikgethileng ya go šomiša tshedimošo, go rarolla mathata le go kgokagana le lefase. Tlhakanyo ya mekgwa ye e ama tsela ye o ithutago ka yona, o šomago ka yona le go bolela ka yona. Go kwešiša profaele ya gago go ka go thuša go šomiša matla a gago le go lemoga dikarolo tšeo di hlokago kgodišo.',
+                legend: ['Kholomo I (Botala)', 'Kholomo II (Bula)', 'Kholomo III (Pududu)', 'Kholomo IV (Serolwana)'],
+                strengthsLabel: 'Matla',
+                challengesLabel: 'Diteko tšeo di ka bang gona',
+                careersLabel: 'Ditsela tša mošomo tše di swanelang',
+                factLabel: 'Dintlha tše di kgahlišago',
+                quadrantDetails: [
+                    { name: 'Kholomo I - Konkrēte Sequential (Botala)', strengths: ['O beakantšwe gabotse le go hlatsega', 'O kgona go latela ditaelo le mekgwa', 'O tšepa go lebeletše le go tshepiša', 'O hlama sebopego le tatelano', 'Mosekaseki wa mathata'], challenges: ['O ka ba le bothata ka ditlhalo tše di se nago tlhalo', 'O ka gana phetogo', 'O ka hlokomologa dikgopolo tše diswa', 'O ka ba le bothata ka dikgopolo tše di sa bonaleng'], careers: ['Taolo ya diprojeke', 'Palo ya ditšhelete', 'Boentšenere', 'Taolo', 'Logistics and operations'], interesting: 'Baišane ba Kholomo I ba atlegela maemong a setšhaba ao a hlokago tatelano le boikanyego.' },
+                    { name: 'Kholomo II - Abstract Sequential (Bula)', strengths: ['Bokgoni bja go sekaseka le go ahlola', 'Go kwešiša dikgopolo tše di raraganeng', 'Go rata dinyakišišo le tshedimošo', 'Go tšea diphetho ka kgopolo', 'Go bona dipatrone le dikgokagano'], challenges: ['Ba ka sekaseka go feta tekano', 'Ba ka bonwa e le ba se nago lerato', 'Ba ka lwala ka maemo a maikutlo', 'Ba ka ba le bothata ka tshebetso ya praktiki'], careers: ['Dinyakišišo le tlhabollo', 'Tlhatlhobo ya data', 'Tlhahlobo ya maano', 'Thuto', 'Mehaho ya ditsela'], interesting: 'Baišane ba Kholomo II ke bahlami ba ditšhupetšo le baanedi ba tshedimošo.' },
+                    { name: 'Kholomo III - Abstract Random (Pududu)', strengths: ['Ba na le kutlo le bohlale', 'Bokgoni bja go ama batho', 'Ba bona setšhaba ka botlalo', 'Ba hlama le go nagana ka bokgoni', 'Ba aga dikamano'], challenges: ['Ba ka ba le bothata ka dinako tše di beilwego', 'Ba ka utlwa bohloko ka tshekiso', 'Ba ka ba le bothata ka go sekaseka', 'Ba ka efoga kganano'], careers: ['Kgopolo le kalafo', 'Rutego le thuto', 'Batho ba mošomo', 'Boitapišo bja kgopolo', 'Kamano le bareki'], interesting: 'Banagani ba Kholomo III ke "pelo" ya mekgatlo, ba hlangwego kgokagano le go hlohleletša tirišano.' },
+                    { name: 'Kholomo IV - Konkreite Random (Serolwana)', strengths: ['Go hlangwa ga ditaba le go ba le ditlabelo', 'Bokgoni bjo bogolo bja go rarolla mathata', 'Go fetoga le go ba le mekgwa e mebedi', 'Go ikemišetša go tšea dikotsi tše di baletšwego', 'Go botse go fetola maemo'], challenges: ['Go ka se sepele ka boikhutšo ka mediro ya mehla', 'Go ka bonwa bjalo ka go se nagane pele', 'Go ka ba le bothata ka go rulaganya ka nako e telele', 'Go ka fetša nako e ntsi go lebelela dintlha tše di bohlokwa'], careers: ['Boithaopi', 'Papatso le temošo', 'Kgonthe ya produkto', 'Boradiamedi', 'Ditshebeletšo tša tshohanyetšo'], interesting: 'Banagani ba Kholomo IV ke bahlabi ba ditsela bao ba atlegelago maemong a phetogo.' }
+                ]
+            }
+        };
+
+        const personalityData = [
+            { id: 'I', color: 'green', short: 'I' },
+            { id: 'II', color: 'blue', short: 'II' },
+            { id: 'III', color: 'red', short: 'III' },
+            { id: 'IV', color: 'yellow', short: 'IV' }
+        ];
+
+        const appState = {
+            currentLanguage: 'en',
+            currentQuestions: englishQuestions
+        };
+
+        function createDiagramMarkers() {
+            const scoreMarkers = document.getElementById('scoreMarkers');
+            const scoreLabels = document.getElementById('scoreLabels');
+
+            for (let i = 1; i <= 6; i++) {
+                const radius = (i / 6) * 50;
+
+                const marker = document.createElement('div');
+                marker.className = 'score-marker';
+                marker.style.top = `${50 - radius}%`;
+                marker.style.left = '50%';
+                scoreMarkers.appendChild(marker);
+
+                const label = document.createElement('div');
+                label.className = 'score-label';
+                label.textContent = i * 10;
+                label.style.top = `${50 - radius}%`;
+                label.style.left = '52%';
+                scoreLabels.appendChild(label);
+            }
+        }
+
+        function renderQuestions() {
+            const questionsContainer = document.getElementById('questionsContainer');
+            questionsContainer.innerHTML = '';
+
+            appState.currentQuestions.forEach(question => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+
+                const number = document.createElement('div');
+                number.className = 'question-number';
+                number.textContent = `${question.number}.`;
+
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options';
+
+                question.options.forEach(option => {
+                    const optionElement = document.createElement('label');
+                    optionElement.className = 'option';
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.name = `q${question.number}`;
+                    checkbox.value = option.letter;
+
+                    const optionText = document.createElement('span');
+                    optionText.textContent = `${option.letter}. ${option.text}`;
+
+                    const infoIcon = document.createElement('span');
+                    infoIcon.className = 'info-icon';
+                    infoIcon.textContent = 'i';
+                    infoIcon.setAttribute('tabindex', '0');
+
+                    const tooltip = document.createElement('div');
+                    tooltip.className = 'tooltip';
+                    tooltip.textContent = option.tooltip;
+
+                    optionElement.appendChild(checkbox);
+                    optionElement.appendChild(optionText);
+                    optionElement.appendChild(infoIcon);
+                    optionElement.appendChild(tooltip);
+
+                    checkbox.addEventListener('change', function () {
+                        const boxList = optionsContainer.querySelectorAll('input[type="checkbox"]');
+                        const checked = Array.from(boxList).filter(cb => cb.checked);
+
+                        if (checked.length > 2) {
+                            checkbox.checked = false;
+                        }
+
+                        optionElement.classList.toggle('selected', checkbox.checked);
+                    });
+
+                    optionElement.addEventListener('click', function(event) {
+                        if (event.target === infoIcon || event.target === tooltip || event.target === optionText) {
+                            return;
+                        }
+
+                        if (event.target.type !== 'checkbox') {
+                            checkbox.checked = !checkbox.checked;
+                            checkbox.dispatchEvent(new Event('change'));
+                        }
+                    });
+
+                    optionsContainer.appendChild(optionElement);
+                });
+
+                questionElement.appendChild(number);
+                questionElement.appendChild(optionsContainer);
+                questionsContainer.appendChild(questionElement);
+            });
+        }
+
+        function updateLanguageUI() {
+            const active = translations[appState.currentLanguage];
+            const langButtons = document.querySelectorAll('.lang-btn');
+            langButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === appState.currentLanguage);
+            });
+
+            document.documentElement.lang = appState.currentLanguage;
+            document.title = active.title;
+            document.getElementById('mainTitle').textContent = active.title;
+            document.getElementById('taglineText').textContent = active.tagline;
+            document.getElementById('headerSubtitle').textContent = active.subtitle;
+            document.getElementById('instructionsTitle').textContent = active.instructionsTitle;
+            document.getElementById('instructionsText').textContent = active.instructionsText;
+            document.getElementById('errorMessage').textContent = active.error;
+            document.getElementById('calculateBtn').textContent = active.calculate;
+            document.getElementById('resetBtn').textContent = active.reset;
+            document.getElementById('resultsHeading').textContent = active.results;
+            document.getElementById('colHeader').textContent = active.columns[0];
+            document.getElementById('totalHeader').textContent = active.columns[1];
+            document.getElementById('finalHeader').textContent = active.columns[2];
+            document.getElementById('interpretationTitle').textContent = active.interpretationTitle;
+            document.getElementById('interpretationText').textContent = active.interpretationText;
+            document.getElementById('profileTitle').textContent = active.profileTitle;
+            document.getElementById('profileText').textContent = active.profileText;
+
+            document.getElementById('legend1').textContent = active.legend[0];
+            document.getElementById('legend2').textContent = active.legend[1];
+            document.getElementById('legend3').textContent = active.legend[2];
+            document.getElementById('legend4').textContent = active.legend[3];
+
+            const detailContainer = document.getElementById('personalityDetails');
+            detailContainer.innerHTML = '';
+
+            active.quadrantDetails.forEach((entry, index) => {
+                const quadrant = document.createElement('div');
+                quadrant.className = 'personality-quadrant';
+
+                const header = document.createElement('div');
+                header.className = 'quadrant-header';
+                header.innerHTML = `<h4>${entry.name}</h4><button class="expand-btn" type="button">+</button>`;
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const btn = header.querySelector('.expand-btn');
+                    const expanded = content.classList.toggle('expanded');
+                    btn.textContent = expanded ? '-' : '+';
+                });
+
+                const content = document.createElement('div');
+                content.className = 'quadrant-content';
+
+                const strengths = document.createElement('div');
+                strengths.innerHTML = `<h5 class="strengths">${translations[appState.currentLanguage].strengthsLabel}</h5>`;
+                const strengthsList = document.createElement('ul');
+                entry.strengths.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    strengthsList.appendChild(li);
+                });
+                strengths.appendChild(strengthsList);
+
+                const challenges = document.createElement('div');
+                challenges.innerHTML = `<h5 class="challenges">${translations[appState.currentLanguage].challengesLabel}</h5>`;
+                const challengeList = document.createElement('ul');
+                entry.challenges.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    challengeList.appendChild(li);
+                });
+                challenges.appendChild(challengeList);
+
+                const careers = document.createElement('div');
+                careers.innerHTML = `<h5 class="careers">${translations[appState.currentLanguage].careersLabel}</h5>`;
+                const careerList = document.createElement('ul');
+                entry.careers.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    careerList.appendChild(li);
+                });
+                careers.appendChild(careerList);
+
+                const interesting = document.createElement('div');
+                interesting.innerHTML = `<h5 class="interesting">${translations[appState.currentLanguage].factLabel}</h5>`;
+                const para = document.createElement('p');
+                para.textContent = entry.interesting;
+                interesting.appendChild(para);
+
+                content.appendChild(strengths);
+                content.appendChild(challenges);
+                content.appendChild(careers);
+                content.appendChild(interesting);
+
+                quadrant.appendChild(header);
+                quadrant.appendChild(content);
+                detailContainer.appendChild(quadrant);
+            });
+
+            switch (appState.currentLanguage) {
+                case 'af':
+                    document.getElementById('mainTitle').textContent = '4 kleur persoonlikheids toets';
+                    break;
+                case 'nso':
+                    document.getElementById('mainTitle').textContent = 'Teko ya botho ya mebala ye 4';
+                    break;
+                default:
+                    document.getElementById('mainTitle').textContent = 'Four colour personality test';
+            }
+
+            if (document.querySelector('.results').style.display === 'block') {
+                updateResultsLanguageText();
+            }
+        }
+
+        function updateResultsLanguageText() {
+            const active = translations[appState.currentLanguage];
+            const interpretationText = document.getElementById('interpretationText');
+            if (interpretationText) {
+                interpretationText.textContent = active.interpretationText;
+            }
+        }
+
+        function toggleQuadrant(header) {
+            const content = header.nextElementSibling;
+            const button = header.querySelector('.expand-btn');
+            const expanded = content.classList.toggle('expanded');
+            button.textContent = expanded ? '-' : '+';
+        }
+
+        function clearSelectionState() {
+            const optionElements = document.querySelectorAll('.option');
+            optionElements.forEach(option => option.classList.remove('selected'));
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => { cb.checked = false; });
+        }
+
+        function validateSelections() {
+            for (let i = 1; i <= 15; i++) {
+                const checked = document.querySelectorAll(`input[name="q${i}"]:checked`);
+                if (checked.length !== 2) return false;
+            }
+            return true;
+        }
+
+        function calculateScores() {
+            const columnCounts = { I: 0, II: 0, III: 0, IV: 0 };
+
+            for (let i = 1; i <= 15; i++) {
+                const checked = document.querySelectorAll(`input[name="q${i}"]:checked`);
+                checked.forEach(cb => {
+                    const column = scoringKey[i][cb.value];
+                    columnCounts[column] += 1;
+                });
+            }
+
+            return columnCounts;
+        }
+
+        function displayResults(scores) {
+            const resultsTable = document.getElementById('resultsTable');
+            resultsTable.innerHTML = '';
+
+            let highestScore = -1;
+            let highestColumn = '';
+
+            Object.keys(scores).forEach(column => {
+                const total = scores[column];
+                const finalScore = total * 4;
+                if (finalScore > highestScore) {
+                    highestScore = finalScore;
+                    highestColumn = column;
+                }
+
+                const row = document.createElement('tr');
+                const colCell = document.createElement('td');
+                colCell.textContent = column;
+                const totalCell = document.createElement('td');
+                totalCell.textContent = total;
+                const x4Cell = document.createElement('td');
+                x4Cell.textContent = '×4';
+                const scoreCell = document.createElement('td');
+                scoreCell.textContent = finalScore;
+
+                row.appendChild(colCell);
+                row.appendChild(totalCell);
+                row.appendChild(x4Cell);
+                row.appendChild(scoreCell);
+                resultsTable.appendChild(row);
+            });
+
+            const interpretationText = document.getElementById('interpretationText');
+            if (interpretationText) {
+                const active = translations[appState.currentLanguage];
+                interpretationText.innerHTML = `${active.interpretationText} <strong>${active.dominant} ${highestColumn}.</strong>`;
+            }
+        }
+
+        function updateDiagram(scores) {
+            const resultIndicators = document.getElementById('resultIndicators');
+            resultIndicators.innerHTML = '';
+
+            Object.keys(scores).forEach(column => {
+                const score = scores[column] * 4;
+                const radius = Math.min((score / 60) * 50, 50);
+                let angle;
+                switch (column) {
+                    case 'I': angle = 135; break;
+                    case 'II': angle = 225; break;
+                    case 'III': angle = 315; break;
+                    case 'IV': angle = 45; break;
+                    default: angle = 0;
+                }
+
+                const rad = angle * (Math.PI / 180);
+                const x = 50 + radius * Math.cos(rad);
+                const y = 50 - radius * Math.sin(rad);
+
+                const indicator = document.createElement('div');
+                indicator.className = `result-indicator indicator-${column === 'I' ? 1 : column === 'II' ? 2 : column === 'III' ? 3 : 4}`;
+                indicator.style.top = `${y}%`;
+                indicator.style.left = `${x}%`;
+                indicator.title = `Column ${column}: ${score} points`;
+                resultIndicators.appendChild(indicator);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            createDiagramMarkers();
+            appState.currentQuestions = englishQuestions;
+            renderQuestions();
+            updateLanguageUI();
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = btn.dataset.lang;
+                    appState.currentLanguage = chosen;
+                    appState.currentQuestions = chosen === 'af' ? afrikaansQuestions : chosen === 'nso' ? sepediQuestions : englishQuestions;
+                    renderQuestions();
+                    updateLanguageUI();
+                    clearSelectionState();
+                    document.getElementById('resultsSection').style.display = 'none';
+                    document.getElementById('errorMessage').style.display = 'none';
+                    const resultIndicators = document.getElementById('resultIndicators');
+                    resultIndicators.innerHTML = '';
+                });
+            });
+
+            document.getElementById('calculateBtn').addEventListener('click', function () {
+                if (!validateSelections()) {
+                    document.getElementById('errorMessage').style.display = 'block';
+                    return;
+                }
+
+                document.getElementById('errorMessage').style.display = 'none';
+                const scores = calculateScores();
+                displayResults(scores);
+                updateDiagram(scores);
+                document.getElementById('resultsSection').style.display = 'block';
+                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', function () {
+                clearSelectionState();
+                document.getElementById('resultsSection').style.display = 'none';
+                document.getElementById('errorMessage').style.display = 'none';
+                document.getElementById('resultIndicators').innerHTML = '';
+
+                document.querySelectorAll('.quadrant-content').forEach(content => {
+                    content.classList.remove('expanded');
+                });
+                document.querySelectorAll('.expand-btn').forEach(button => {
+                    button.textContent = '+';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
